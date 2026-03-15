@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Detetive da Páscoa — 2.º Ciclo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #1a0a2e; min-height: 100vh; padding: 12px; overflow-x: hidden; }
+body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse at 20% 20%, rgba(255,180,0,0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(255,100,150,0.08) 0%, transparent 50%); pointer-events:none; z-index:0; }
+#app { max-width: 680px; margin: 0 auto; position: relative; z-index:1; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+h1 { font-family:'Fredoka One',cursive; font-size:28px; text-align:center; background:linear-gradient(135deg,#ffb700,#ff6b9d,#c77dff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; line-height:1.2; }
+h2 { font-family:'Fredoka One',cursive; font-size:20px; color:#fff8e7; margin-bottom:8px; }
+
+.card { background:rgba(255,255,255,0.06); backdrop-filter:blur(10px); border-radius:20px; padding:20px; margin-bottom:14px; border:2px solid rgba(255,255,255,0.1); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+.card.gold   { border-color:rgba(255,183,0,0.5);   box-shadow:0 8px 32px rgba(255,183,0,0.15); }
+.card.pink   { border-color:rgba(255,107,157,0.5);  box-shadow:0 8px 32px rgba(255,107,157,0.15); }
+.card.purple { border-color:rgba(199,125,255,0.5);  box-shadow:0 8px 32px rgba(199,125,255,0.15); }
+.card.green  { border-color:rgba(100,220,150,0.5);  box-shadow:0 8px 32px rgba(100,220,150,0.15); }
+.card.blue   { border-color:rgba(100,180,255,0.5);  box-shadow:0 8px 32px rgba(100,180,255,0.15); }
+.card.orange { border-color:rgba(255,150,50,0.5);   box-shadow:0 8px 32px rgba(255,150,50,0.15); }
+.card.teal   { border-color:rgba(0,210,200,0.5);    box-shadow:0 8px 32px rgba(0,210,200,0.15); }
+.card.red    { border-color:rgba(255,100,100,0.5);  box-shadow:0 8px 32px rgba(255,100,100,0.15); }
+.card.lime   { border-color:rgba(180,230,50,0.5);   box-shadow:0 8px 32px rgba(180,230,50,0.15); }
+.card.cyan   { border-color:rgba(0,230,255,0.5);    box-shadow:0 8px 32px rgba(0,230,255,0.15); }
+
+.teacher-badge { display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(100,220,150,0.12); border:1.5px solid rgba(100,220,150,0.4); border-radius:30px; padding:6px 18px; font-size:13px; font-weight:800; color:#86efac; margin:0 auto 10px; width:fit-content; }
+.year-badge { display:flex; align-items:center; justify-content:center; background:rgba(255,183,0,0.12); border:1.5px solid rgba(255,183,0,0.4); border-radius:30px; padding:5px 16px; font-size:13px; font-weight:800; color:#fcd34d; margin:0 auto 14px; width:fit-content; }
+
+.prog-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.prog-label { font-size:12px; color:#94a3b8; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; }
+.progress-bar-wrap { background:rgba(255,255,255,0.08); border-radius:20px; height:12px; margin-bottom:16px; overflow:hidden; }
+.progress-bar { height:100%; border-radius:20px; background:linear-gradient(90deg,#ffb700,#ff6b9d,#c77dff); transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+
+.clue-box { background:rgba(255,183,0,0.08); border:1.5px dashed rgba(255,183,0,0.4); border-radius:14px; padding:14px; margin:10px 0; font-size:14px; color:#fef3c7; line-height:1.9; }
+.stage-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.stage-num { background:linear-gradient(135deg,#ffb700,#ff6b9d); color:white; font-family:'Fredoka One',cursive; font-size:15px; width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+
+.btn { display:block; width:100%; padding:14px 22px; font-family:'Fredoka One',cursive; font-size:19px; border:none; border-radius:14px; cursor:pointer; transition:transform 0.15s; margin-bottom:10px; }
+.btn:hover { transform:translateY(-2px); }
+.btn:active { transform:translateY(2px); }
+.btn-start  { background:linear-gradient(135deg,#ffb700,#ff6b9d); color:white; box-shadow:0 6px 20px rgba(255,183,0,0.3); font-size:21px; }
+.btn-green  { background:linear-gradient(135deg,#64dc96,#00d2c8); color:#1a0a2e; box-shadow:0 6px 16px rgba(100,220,150,0.3); }
+.btn-blue   { background:linear-gradient(135deg,#64b4ff,#c77dff); color:white;   box-shadow:0 6px 16px rgba(100,180,255,0.3); }
+.btn-gold   { background:linear-gradient(135deg,#ffb700,#ff9500); color:#1a0a2e; box-shadow:0 6px 16px rgba(255,183,0,0.3); }
+
+.options-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px; }
+.opt-btn { padding:14px 10px; font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; border:1.5px solid rgba(255,255,255,0.15); border-radius:12px; background:rgba(255,255,255,0.06); cursor:pointer; color:#e2e8f0; transition:all 0.15s; line-height:1.4; }
+.opt-btn:hover   { background:rgba(255,183,0,0.15); border-color:rgba(255,183,0,0.5); }
+.opt-btn.correct { background:rgba(100,220,150,0.2); border-color:#64dc96; color:#86efac; }
+.opt-btn.wrong   { background:rgba(255,100,100,0.2); border-color:#f87171; color:#fca5a5; animation:shake 0.3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+.input-row { display:flex; gap:8px; margin-top:10px; }
+.text-input { flex:1; padding:12px 16px; font-family:'Nunito',sans-serif; font-size:20px; font-weight:800; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.2); border-radius:10px; outline:none; color:#fef3c7; text-align:center; }
+.text-input:focus { border-color:#ffb700; }
+.btn-check { padding:12px 18px; font-family:'Fredoka One',cursive; font-size:18px; background:linear-gradient(135deg,#ffb700,#ff6b9d); color:white; border:none; border-radius:10px; cursor:pointer; transition:transform 0.1s; }
+.btn-check:hover { transform:scale(1.05); }
+
+.feedback { margin-top:10px; padding:12px 14px; border-radius:12px; font-size:14px; font-weight:800; display:none; line-height:1.6; }
+.feedback.ok  { background:rgba(100,220,150,0.12); color:#86efac; border:1px solid rgba(100,220,150,0.3); display:block; }
+.feedback.err { background:rgba(255,100,100,0.12); color:#fca5a5; border:1px solid rgba(255,100,100,0.3); display:block; }
+
+.hint-btn { display:inline-flex; align-items:center; gap:5px; background:rgba(255,183,0,0.1); border:1.5px solid rgba(255,183,0,0.3); border-radius:10px; padding:5px 12px; font-size:12px; color:#fbbf24; cursor:pointer; font-weight:800; margin-top:8px; }
+.hint-text { background:rgba(255,183,0,0.06); border-left:3px solid #ffb700; padding:8px 12px; font-size:13px; color:#fde68a; margin-top:6px; display:none; line-height:1.8; border-radius:0 8px 8px 0; }
+
+.checkbox-group { display:flex; flex-direction:column; gap:7px; margin:10px 0; }
+.checkbox-item { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.04); border:1.5px solid rgba(255,255,255,0.1); border-radius:10px; padding:11px 14px; cursor:pointer; font-size:14px; color:#cbd5e1; transition:all 0.15s; }
+.checkbox-item:hover    { background:rgba(255,183,0,0.1); border-color:rgba(255,183,0,0.4); }
+.checkbox-item.selected { background:rgba(100,220,150,0.1); border-color:rgba(100,220,150,0.5); color:#86efac; }
+.cb-box { font-size:20px; flex-shrink:0; width:22px; }
+
+.drop-zone { background:rgba(255,255,255,0.03); border:1.5px dashed rgba(255,255,255,0.2); border-radius:12px; padding:12px; min-height:56px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
+.word-chip { background:rgba(255,183,0,0.12); border:1.5px solid rgba(255,183,0,0.35); border-radius:20px; padding:7px 13px; font-family:'Fredoka One',cursive; font-size:14px; cursor:pointer; color:#fcd34d; user-select:none; transition:all 0.15s; }
+.word-chip:hover { background:rgba(255,183,0,0.25); }
+.word-chip.placed { background:rgba(100,220,150,0.12); border-color:rgba(100,220,150,0.4); color:#86efac; }
+
+.key-badge { display:inline-block; background:rgba(255,183,0,0.1); border:1.5px solid rgba(255,183,0,0.3); border-radius:20px; padding:4px 12px; font-family:'Fredoka One',cursive; font-size:11px; color:#fcd34d; margin:3px; }
+.confetti-row { display:flex; justify-content:center; gap:8px; font-size:24px; margin:10px 0; }
+.emoji-big { font-size:52px; text-align:center; display:block; margin:8px 0; animation:pop 0.5s ease; }
+@keyframes pop { 0%{transform:scale(0)} 80%{transform:scale(1.2)} 100%{transform:scale(1)} }
+.intro-deco { display:flex; justify-content:center; gap:10px; font-size:28px; margin:10px 0; }
+.intro-deco span { animation:decoFloat 3s ease-in-out infinite; }
+.intro-deco span:nth-child(2){animation-delay:0.4s}
+.intro-deco span:nth-child(3){animation-delay:0.8s}
+.intro-deco span:nth-child(4){animation-delay:1.2s}
+.intro-deco span:nth-child(5){animation-delay:1.6s}
+@keyframes decoFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.tag-row { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; }
+.tag { background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.15); border-radius:20px; padding:3px 10px; font-size:12px; color:#94a3b8; font-weight:700; }
+.fact-box { background:rgba(199,125,255,0.08); border:1.5px solid rgba(199,125,255,0.3); border-radius:14px; padding:12px 14px; margin:10px 0; font-size:13px; color:#e9d5ff; line-height:1.8; }
+.fact-box .fact-title { font-weight:900; color:#c77dff; font-size:12px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px; }
+
+/* VanBerto mini */
+.vb-mini-wrap { display:flex; align-items:flex-start; gap:10px; margin-bottom:14px; animation:vbWalk 14s linear infinite; }
+@keyframes vbWalk { 0%{transform:translateX(-15%)} 50%{transform:translateX(15%)} 100%{transform:translateX(-15%)} }
+.vb-mini-svg { width:64px; flex-shrink:0; filter:drop-shadow(0 0 10px #ffb700); animation:vbFloat 3s ease-in-out infinite; }
+@keyframes vbFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+.vb-eyelid-a { transform-origin:40px 23px; animation:vbBlink 5s ease-in-out infinite; }
+@keyframes vbBlink { 0%,92%,100%{transform:scaleY(0)} 95%{transform:scaleY(1)} }
+.vb-arm-a { transform-origin:63px 44px; animation:vbWave 1.5s ease-in-out infinite; }
+@keyframes vbWave { 0%{transform:rotate(0deg)} 25%{transform:rotate(-18deg)} 50%{transform:rotate(0deg)} 75%{transform:rotate(-18deg)} 100%{transform:rotate(0deg)} }
+.vb-speech { flex:1; background:rgba(255,183,0,0.08); border:1.5px solid rgba(255,183,0,0.35); border-radius:12px; padding:9px 12px; font-size:13px; color:#fde68a; font-weight:700; line-height:1.6; position:relative; }
+.vb-speech::before { content:''; position:absolute; top:12px; left:-9px; border-top:7px solid transparent; border-bottom:7px solid transparent; border-right:10px solid rgba(255,183,0,0.35); }
+
+/* VanBerto intro */
+.vb-full-wrap { display:flex; align-items:flex-start; gap:12px; margin-bottom:16px; animation:vbWalk 16s linear infinite; }
+.vb-full-svg { width:88px; flex-shrink:0; filter:drop-shadow(0 0 14px #ffb700); animation:vbFloat 3s ease-in-out infinite; }
+.vb-full-balloon { flex:1; background:rgba(255,183,0,0.08); border:2px solid rgba(255,183,0,0.35); border-radius:16px; padding:12px 14px 8px; position:relative; font-family:'Fredoka One',cursive; font-size:clamp(13px,2.5vw,17px); color:#fde68a; min-height:68px; }
+.vb-full-balloon::before { content:''; position:absolute; top:18px; left:-12px; border-top:9px solid transparent; border-bottom:9px solid transparent; border-right:14px solid rgba(255,183,0,0.35); }
+.vb-sig { font-size:10px; color:#475569; margin-top:4px; font-family:'Nunito',sans-serif; }
+
+/* Dancing robots */
+.dance-wrap { display:flex; justify-content:center; gap:20px; align-items:flex-end; margin:14px 0; }
+.vb-dance  { filter:drop-shadow(0 0 16px #ffb700); animation:vbDance  0.5s ease-in-out infinite alternate; }
+.vb-dance2 { filter:drop-shadow(0 0 16px #ff6b9d); animation:vbDance2 0.5s ease-in-out infinite alternate; animation-delay:0.25s; }
+.vb-dance3 { filter:drop-shadow(0 0 16px #c77dff); animation:vbDance  0.5s ease-in-out infinite alternate; animation-delay:0.12s; }
+@keyframes vbDance  { 0%{transform:translateY(0)    rotate(-8deg) scale(1)}    100%{transform:translateY(-18px) rotate(8deg)  scale(1.08)} }
+@keyframes vbDance2 { 0%{transform:translateY(-18px) rotate(8deg) scale(1.08)} 100%{transform:translateY(0)    rotate(-8deg) scale(1)}    }
+.arm-lu { transform-origin:12px 34px; animation:armLU 0.5s ease-in-out infinite alternate; }
+.arm-ru { transform-origin:68px 34px; animation:armRU 0.5s ease-in-out infinite alternate; animation-delay:0.25s; }
+.arm-la { transform-origin:12px 34px; animation:armLA 0.5s ease-in-out infinite alternate; animation-delay:0.12s; }
+.arm-ra { transform-origin:68px 34px; animation:armRA 0.5s ease-in-out infinite alternate; animation-delay:0.12s; }
+@keyframes armLU { 0%{transform:rotate(-30deg)} 100%{transform:rotate(10deg)} }
+@keyframes armRU { 0%{transform:rotate(30deg)}  100%{transform:rotate(-10deg)} }
+@keyframes armLA { 0%{transform:rotate(10deg)}  100%{transform:rotate(-30deg)} }
+@keyframes armRA { 0%{transform:rotate(-10deg)} 100%{transform:rotate(30deg)} }
+
+.speech-final { background:rgba(255,183,0,0.1); border:2px solid rgba(255,183,0,0.4); border-radius:14px; padding:14px 18px; margin:10px 0; font-family:'Fredoka One',cursive; font-size:18px; color:#fcd34d; text-align:center; animation:speechPop 0.5s ease 0.3s both; }
+@keyframes speechPop { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+.stars-burst { display:flex; justify-content:center; gap:4px; font-size:26px; margin:6px 0; overflow:hidden; padding:4px 0; }
+.stars-burst span { animation:starSpin 1.5s ease-in-out infinite; }
+.stars-burst span:nth-child(2){animation-delay:0.15s} .stars-burst span:nth-child(3){animation-delay:0.3s}
+.stars-burst span:nth-child(4){animation-delay:0.45s} .stars-burst span:nth-child(5){animation-delay:0.6s}
+@keyframes starSpin { 0%,100%{transform:scale(1) rotate(0deg)} 50%{transform:scale(1.2) rotate(180deg)} }
+
+#soundBtn { position:fixed; top:12px; right:12px; z-index:999; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.2); border-radius:50%; width:42px; height:42px; font-size:18px; cursor:pointer; backdrop-filter:blur(8px); }
+
+/* Confetti */
+.confetti-piece { position:fixed; border-radius:3px; pointer-events:none; z-index:9999; animation:confettiFall linear forwards; }
+@keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+/* Curiosity popup */
+.curiosity-overlay { position:fixed; inset:0; z-index:9990; background:rgba(0,0,0,0.75); display:none; align-items:center; justify-content:center; padding:20px; }
+.curiosity-overlay.show { display:flex; }
+.curiosity-box { background:#1e0f38; border:2px solid rgba(255,183,0,0.5); border-radius:18px; padding:22px; max-width:420px; width:100%; text-align:center; animation:curiosityPop 0.3s ease; }
+@keyframes curiosityPop { 0%{transform:scale(0.85);opacity:0} 100%{transform:scale(1);opacity:1} }
+.curiosity-emoji { font-size:38px; margin-bottom:8px; }
+.curiosity-title { font-family:"Fredoka One",cursive; font-size:13px; color:#ffb700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px; }
+.curiosity-text { font-size:14px; color:#fef3c7; line-height:1.75; margin-bottom:16px; }
+.curiosity-btn { background:linear-gradient(135deg,#ffb700,#ff6b9d); color:white; border:none; border-radius:10px; padding:11px 26px; font-family:"Fredoka One",cursive; font-size:17px; cursor:pointer; }
+
+/* Stars burst */
+.stars-anim { position:fixed; top:40%; left:50%; transform:translate(-50%,-50%); font-size:28px; pointer-events:none; z-index:9998; display:flex; gap:8px; }
+.stars-anim span { animation:starPop 0.7s ease forwards; display:inline-block; }
+@keyframes starPop { 0%{transform:scale(0) translateY(0);opacity:1} 100%{transform:scale(1.6) translateY(-40px);opacity:0} }
+
+/* Medals */
+.medal-display { font-size:64px; text-align:center; margin:8px 0; animation:medalDrop 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes medalDrop { 0%{transform:translateY(-40px) scale(0.5);opacity:0} 100%{transform:translateY(0) scale(1);opacity:1} }
+.medal-gold   { font-family:"Fredoka One",cursive; font-size:22px; color:#ffb700; text-align:center; text-shadow:0 0 20px rgba(255,183,0,0.6); }
+.medal-silver { font-family:"Fredoka One",cursive; font-size:22px; color:#94a3b8; text-align:center; }
+.medal-bronze { font-family:"Fredoka One",cursive; font-size:22px; color:#fb923c; text-align:center; }
+
+/* Glossary */
+.gloss-btn { position:fixed; bottom:16px; right:16px; z-index:998; background:rgba(255,183,0,0.12); border:1.5px solid rgba(255,183,0,0.4); border-radius:50%; width:48px; height:48px; font-size:20px; cursor:pointer; backdrop-filter:blur(8px); color:#fbbf24; }
+.gloss-panel { position:fixed; bottom:72px; right:16px; z-index:997; width:min(360px,92vw); max-height:60vh; background:#1a0a2e; border:1.5px solid rgba(255,183,0,0.35); border-radius:14px; overflow-y:auto; padding:14px; display:none; box-shadow:0 8px 32px rgba(0,0,0,0.5); }
+.gloss-panel h3 { font-family:"Fredoka One",cursive; font-size:14px; color:#ffb700; margin-bottom:10px; }
+.gloss-count { font-size:11px; color:#475569; font-family:"Fredoka One",cursive; margin-bottom:8px; }
+.gloss-item { margin-bottom:8px; padding:8px 10px; background:rgba(255,183,0,0.05); border:1px solid rgba(255,183,0,0.12); border-radius:8px; }
+.gloss-item.gloss-locked { opacity:0.25; filter:blur(2px); pointer-events:none; }
+.gloss-term { font-family:"Fredoka One",cursive; font-size:12px; color:#ffb700; margin-bottom:3px; }
+.gloss-def  { font-size:12px; color:#94a3b8; line-height:1.5; }
+@keyframes glossNotifAnim { 0%{opacity:0;transform:translateY(10px)} 15%{opacity:1;transform:translateY(0)} 75%{opacity:1} 100%{opacity:0} }
+
+/* Theme indicator in prog-label */
+.theme-tag { font-size:11px; color:#ffb700; font-weight:700; }
+</style>
+</head>
+<body>
+<button id="soundBtn" onclick="toggleSound()">🔊</button>
+<div id="app">
+
+<!-- INTRO -->
+<div id="s0" class="screen active">
+  <span class="emoji-big">🔍</span>
+  <h1>Detetive da Páscoa!</h1>
+  <div class="year-badge">🕵️ 5.º e 6.º Ano — 2.º Ciclo</div>
+  <div class="teacher-badge">👩‍🏫 Professora: Vanda Várzea</div>
+  <div class="intro-deco">
+    <span>🥚</span><span>🌸</span><span>🔍</span><span>🐇</span><span>🌷</span>
+  </div>
+  <div class="vb-full-wrap">
+    <svg class="vb-full-svg" viewBox="0 0 80 80">
+      <defs><linearGradient id="vbgi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vbvi" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.15)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbgi)"/>
+      <circle cx="40" cy="46" r="7" fill="#d4a57a"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgi)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vbvi)"/>
+      <rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/>
+      <circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#1a0a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#ffb700"/>
+      <rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/>
+      <rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/>
+      <rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/>
+    </svg>
+    <div class="vb-full-balloon">
+      <div>🕵️ Alerta! Os ovos da Páscoa foram roubados! Preciso da tua ajuda para descobrir o ladrão! Tens 10 pistas para resolver! 🔍</div>
+      <div class="vb-sig">© Professora Vanda Várzea</div>
+    </div>
+  </div>
+  <div class="card gold">
+    <p style="font-size:14px;color:#fef3c7;text-align:center;line-height:1.8;">
+      Os ovos da Páscoa desapareceram! 🥚<br>
+      Resolve os <strong style="color:#ffb700;">10 desafios</strong> para descobrir o culpado!
+    </p>
+    <div class="tag-row" style="margin-top:10px;">
+      <span class="tag">🥚 Origens</span>
+      <span class="tag">🇵🇹 Tradições</span>
+      <span class="tag">🌸 Simbolismo</span>
+      <span class="tag">🌷 Primavera</span>
+      <span class="tag">🍫 Gastronomia</span>
+      <span class="tag">💡 Curiosidades</span>
+    </div>
+  </div>
+  <button class="btn btn-start" onclick="startGame()">🔍 Iniciar Investigação!</button>
+</div>
+
+<!-- D1: Origem da Páscoa -->
+<div id="s1" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 1 de 10 &nbsp;<span class="theme-tag">— 📜 Origem da Páscoa</span></span><span>🔍</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:0%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm1)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm1)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm1)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🔍 Pista 1! A origem da Páscoa vai ajudar-nos na investigação!</div>
+  </div>
+  <div class="card gold">
+    <div class="stage-header"><div class="stage-num">1</div><h2>As Origens da Páscoa 📜</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>A Páscoa é uma festa com raízes muito antigas. Qual é a origem mais antiga das celebrações de Primavera que deram origem à Páscoa?</div>
+    <div class="options-grid" id="o1">
+      <button class="opt-btn" onclick="checkMC(this,1,false,'s2')">🏛️ Festejos romanos em honra de Vénus</button>
+      <button class="opt-btn" onclick="checkMC(this,1,true,'s2')">🌱 Festivais de Primavera de povos antigos que celebravam o renascimento da natureza</button>
+      <button class="opt-btn" onclick="checkMC(this,1,false,'s2')">🌊 Festivais do mar das civilizações costeiras</button>
+      <button class="opt-btn" onclick="checkMC(this,1,false,'s2')">❄️ Festas do fim do Inverno dos nórdicos</button>
+    </div>
+    <div id="fb1" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>Há mais de 5000 anos, civilizações como a suméria, egípcia e persa celebravam a chegada da Primavera com festivais de renascimento da natureza. Pintavam ovos, plantavam sementes e festejavam o regresso do calor e da vida!</div>
+    <span class="hint-btn" onclick="toggleHint('h1')">💡 Dica</span>
+    <div id="h1" class="hint-text">Muito antes de qualquer religião organizada, os povos antigos notavam que na Primavera a natureza "renascia" — as flores floresciam, os animais tinham crias, os dias ficavam mais longos. Celebravam isto com festas!</div>
+  </div>
+</div>
+
+<!-- D2: Simbolismo do ovo -->
+<div id="s2" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 2 de 10 &nbsp;<span class="theme-tag">— 🥚 Simbolismo do Ovo</span></span><span>🔍🔍</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:10%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm2)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm2)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm2)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🥚 O ovo é a pista mais importante! O que simboliza na Páscoa?</div>
+  </div>
+  <div class="card pink">
+    <div class="stage-header"><div class="stage-num">2</div><h2>O Simbolismo do Ovo 🥚</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>Seleciona todas as afirmações <strong>corretas</strong> sobre o simbolismo do ovo na Páscoa:</div>
+    <div class="checkbox-group" id="cbs2">
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">☐</span> O ovo simboliza o renascimento e a vida nova.</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">☐</span> O ovo é um símbolo exclusivamente europeu sem paralelo noutras culturas.</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">☐</span> Muitas culturas antigas usavam o ovo como símbolo de fertilidade.</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">☐</span> Os persas pintavam ovos para o Nowruz (Ano Novo) há mais de 2500 anos.</div>
+      <div class="checkbox-item" onclick="toggleCB(this)"><span class="cb-box">☐</span> A tradição de pintar ovos surgiu apenas no século XX.</div>
+    </div>
+    <button class="btn btn-green" style="margin-top:10px;" onclick="checkCBs('cbs2',[true,false,true,true,false],'fb2','s3','Correto! O ovo é símbolo universal de vida e renascimento, partilhado por muitas culturas ao longo de milénios! 2.ª pista encontrada!')">Verificar ✔</button>
+    <div id="fb2" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h2')">💡 Dica</span>
+    <div id="h2" class="hint-text">A tradição de pintar ovos é muito antiga — os persas pintavam ovos para o Nowruz (Ano Novo) há mais de 2500 anos! O ovo sempre simbolizou fertilidade e início de vida em muitas culturas.</div>
+  </div>
+</div>
+
+<!-- D3: Simbolismo do coelho -->
+<div id="s3" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 3 de 10 &nbsp;<span class="theme-tag">— 🐇 O Coelho da Páscoa</span></span><span>🔍🔍🔍</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:20%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm3)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm3)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm3)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🐇 O coelho é suspeito número 1! Mas porque é símbolo da Páscoa?</div>
+  </div>
+  <div class="card purple">
+    <div class="stage-header"><div class="stage-num">3</div><h2>O Coelho da Páscoa 🐇</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>A tradição do coelho da Páscoa tem origem numa deusa germânica da primavera. Como se chamava essa deusa?</div>
+    <div class="options-grid" id="o3">
+      <button class="opt-btn" onclick="checkMC(this,3,false,'s4')">🌙 Freya</button>
+      <button class="opt-btn" onclick="checkMC(this,3,true,'s4')">🌸 Eostre</button>
+      <button class="opt-btn" onclick="checkMC(this,3,false,'s4')">☀️ Ostara</button>
+      <button class="opt-btn" onclick="checkMC(this,3,false,'s4')">🌷 Flora</button>
+    </div>
+    <div id="fb3" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>Eostre era a deusa anglo-saxónica da primavera e fertilidade. O seu animal sagrado era a lebre. A palavra inglesa "Easter" (Páscoa) deriva diretamente do nome desta deusa!</div>
+    <span class="hint-btn" onclick="toggleHint('h3')">💡 Dica</span>
+    <div id="h3" class="hint-text">A palavra inglesa "Easter" e a alemã "Ostern" derivam do nome desta deusa. O coelho era símbolo de fertilidade e abundância em muitas culturas europeias antigas.</div>
+  </div>
+</div>
+
+<!-- D4: Páscoa e Primavera -->
+<div id="s4" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 4 de 10 &nbsp;<span class="theme-tag">— 🌕 Páscoa e Primavera</span></span><span>🔍×4</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:30%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm4)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm4)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm4)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🌸 A natureza também é suspeita! A Páscoa e a Primavera estão ligadas!</div>
+  </div>
+  <div class="card green">
+    <div class="stage-header"><div class="stage-num">4</div><h2>Páscoa e Primavera 🌷</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>A Páscoa é sempre celebrada na Primavera. Com que fenómeno astronómico está relacionada a data da Páscoa?</div>
+    <div class="options-grid" id="o4">
+      <button class="opt-btn" onclick="checkMC(this,4,false,'s5')">🌙 Lua nova após o equinócio de março</button>
+      <button class="opt-btn" onclick="checkMC(this,4,true,'s5')">🌕 Primeira lua cheia após o equinócio de março</button>
+      <button class="opt-btn" onclick="checkMC(this,4,false,'s5')">☀️ Solstício de verão</button>
+      <button class="opt-btn" onclick="checkMC(this,4,false,'s5')">⭐ Posição de Vénus no céu</button>
+    </div>
+    <div id="fb4" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>Por isso a Páscoa é uma "festa móvel" — muda de data todos os anos! Pode ser entre 22 de março e 25 de abril. Em 2025, a Páscoa é a 20 de abril. Os astrónomos calculam estas datas com muita precisão!</div>
+    <span class="hint-btn" onclick="toggleHint('h4')">💡 Dica</span>
+    <div id="h4" class="hint-text">O equinócio de março marca o início astronómico da Primavera. A lua cheia seguinte foi escolhida como referência porque os calendários lunares eram muito importantes nas civilizações antigas!</div>
+  </div>
+</div>
+
+<!-- D5: Tradições em Portugal -->
+<div id="s5" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 5 de 10 &nbsp;<span class="theme-tag">— 🇵🇹 Tradições Portuguesas</span></span><span>🔍×5</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:40%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm5)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm5)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm5)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🇵🇹 Em Portugal temos tradições muito especiais na Páscoa!</div>
+  </div>
+  <div class="card blue">
+    <div class="stage-header"><div class="stage-num">5</div><h2>Tradições Portuguesas 🇵🇹</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>Qual é o doce tradicional da Páscoa em Portugal, oferecido pelos padrinhos aos afilhados?</div>
+    <div class="options-grid" id="o5">
+      <button class="opt-btn" onclick="checkMC(this,5,false,'s6')">🎂 Bolo-rei</button>
+      <button class="opt-btn" onclick="checkMC(this,5,true,'s6')">🍞 Folar da Páscoa</button>
+      <button class="opt-btn" onclick="checkMC(this,5,false,'s6')">🍫 Ovo de chocolate</button>
+      <button class="opt-btn" onclick="checkMC(this,5,false,'s6')">🥐 Pão de ló</button>
+    </div>
+    <div id="fb5" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>O folar é um pão doce com ovos cozidos decorados por cima. Varia de região para região — no Norte pode ser salgado com chouriço! É uma das tradições mais antigas da Páscoa portuguesa.</div>
+    <span class="hint-btn" onclick="toggleHint('h5')">💡 Dica</span>
+    <div id="h5" class="hint-text">É um pão doce com ovos cozidos em cima, muito ligado à tradição dos padrinhos oferecerem algo aos afilhados na Páscoa.</div>
+  </div>
+</div>
+
+<!-- D6: Simbolismo da borboleta -->
+<div id="s6" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 6 de 10 &nbsp;<span class="theme-tag">— 🦋 Borboleta e Cordeiro</span></span><span>🔍×6</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:50%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm6)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm6)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm6)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🦋 A borboleta é outro símbolo! Sabes o que representa?</div>
+  </div>
+  <div class="card orange">
+    <div class="stage-header"><div class="stage-num">6</div><h2>A Borboleta e o Cordeiro 🦋</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>A borboleta é outro símbolo da Páscoa. Qual é a razão principal?</div>
+    <div class="options-grid" id="o6">
+      <button class="opt-btn" onclick="checkMC(this,6,false,'s7')">🌸 Porque aparece na Primavera</button>
+      <button class="opt-btn" onclick="checkMC(this,6,false,'s7')">🎨 Porque tem cores bonitas</button>
+      <button class="opt-btn" onclick="checkMC(this,6,true,'s7')">🔄 A sua metamorfose simboliza a transformação e o renascimento da natureza</button>
+      <button class="opt-btn" onclick="checkMC(this,6,false,'s7')">🌍 Porque migra na Primavera</button>
+    </div>
+    <div id="fb6" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>A borboleta passa por lagarta → casulo → borboleta. Este processo de metamorfose é um dos mais belos fenómenos da natureza — e um poderoso símbolo de transformação e renascimento que todas as culturas admiram!</div>
+    <span class="hint-btn" onclick="toggleHint('h6')">💡 Dica</span>
+    <div id="h6" class="hint-text">Pensa no ciclo de vida da borboleta: lagarta → casulo → borboleta que voa livre. Este processo chama-se metamorfose. Que grande ideia isto representa na Primavera?</div>
+  </div>
+</div>
+
+<!-- D7: Gastronomia pascal -->
+<div id="s7" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 7 de 10 &nbsp;<span class="theme-tag">— 🍫 Gastronomia Pascal</span></span><span>🔍×7</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:60%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm7)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm7)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm7)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🍫 A gastronomia também é uma pista! Quem fabrica os ovos de chocolate?</div>
+  </div>
+  <div class="card teal">
+    <div class="stage-header"><div class="stage-num">7</div><h2>A Gastronomia Pascal 🍫</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>Os ovos de chocolate tornaram-se populares na Páscoa. Em que século surgiu este costume e em que país?</div>
+    <div class="options-grid" id="o7">
+      <button class="opt-btn" onclick="checkMC(this,7,false,'s8')">🏛️ Século XVII — França</button>
+      <button class="opt-btn" onclick="checkMC(this,7,false,'s8')">🇩🇪 Século XVIII — Alemanha</button>
+      <button class="opt-btn" onclick="checkMC(this,7,true,'s8')">🇫🇷 Século XIX — França e Alemanha</button>
+      <button class="opt-btn" onclick="checkMC(this,7,false,'s8')">🇨🇭 Século XX — Suíça</button>
+    </div>
+    <div id="fb7" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>Os primeiros ovos de chocolate foram produzidos em França e Alemanha no início do século XIX. Em Portugal, o chocolate só se tornou popular na Páscoa mais tarde, no século XX!</div>
+    <span class="hint-btn" onclick="toggleHint('h7')">💡 Dica</span>
+    <div id="h7" class="hint-text">O chocolate sólido só foi desenvolvido em meados do século XIX. Os primeiros ovos de chocolate ocos foram feitos em 1875 pela empresa Cadbury, em Inglaterra.</div>
+  </div>
+</div>
+
+<!-- D8: Frase baralhada -->
+<div id="s8" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 8 de 10 &nbsp;<span class="theme-tag">— 📝 Frase Baralhada</span></span><span>🔍×8</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:70%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm8)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm8)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm8)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">📜 O ladrão deixou uma mensagem baralhada! Consegues reconstruí-la?</div>
+  </div>
+  <div class="card red">
+    <div class="stage-header"><div class="stage-num">8</div><h2>A Mensagem Baralhada 📜</h2></div>
+    <div class="clue-box">🕵️ <strong>O ladrão deixou uma pista:</strong><br><br>Reconstrói a frase sobre a Páscoa pela ordem correta!</div>
+    <p style="font-size:12px;color:#64748b;margin-bottom:6px;">Clica nas palavras pela ordem certa. Clica numa já colocada para a remover:</p>
+    <div class="drop-zone" id="dz8"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+      <div class="word-chip" onclick="placeWord(this,'nova')">nova</div>
+      <div class="word-chip" onclick="placeWord(this,'A')">A</div>
+      <div class="word-chip" onclick="placeWord(this,'simboliza')">simboliza</div>
+      <div class="word-chip" onclick="placeWord(this,'Páscoa')">Páscoa</div>
+      <div class="word-chip" onclick="placeWord(this,'a')">a</div>
+      <div class="word-chip" onclick="placeWord(this,'vida')">vida</div>
+    </div>
+    <button class="btn btn-blue" onclick="checkPhrase()">Verificar ✔</button>
+    <div id="fb8" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h8')">💡 Dica</span>
+    <div id="h8" class="hint-text">Começa com "A Páscoa..." — o que é que a Páscoa simboliza? Qual é a ideia central de toda a festa?</div>
+  </div>
+</div>
+
+<!-- D9: Curiosidade -->
+<div id="s9" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 9 de 10 &nbsp;<span class="theme-tag">— 🇺🇦 Curiosidade Mundial</span></span><span>🔍×9</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:80%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm9" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm9)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm9)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm9)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">💡 Quase lá! Uma última curiosidade antes de descobrir o culpado!</div>
+  </div>
+  <div class="card lime">
+    <div class="stage-header"><div class="stage-num">9</div><h2>Curiosidade Surpreendente 💡</h2></div>
+    <div class="clue-box">🕵️ <strong>O detetive pergunta:</strong><br><br>Qual é o país que tem a maior tradição de ovos de Páscoa pintados à mão, com designs extremamente elaborados chamados "pysanky"?</div>
+    <div class="options-grid" id="o9">
+      <button class="opt-btn" onclick="checkMC(this,9,false,'s10')">🇷🇺 Rússia</button>
+      <button class="opt-btn" onclick="checkMC(this,9,false,'s10')">🇵🇱 Polónia</button>
+      <button class="opt-btn" onclick="checkMC(this,9,true,'s10')">🇺🇦 Ucrânia</button>
+      <button class="opt-btn" onclick="checkMC(this,9,false,'s10')">🇷🇴 Roménia</button>
+    </div>
+    <div id="fb9" class="feedback"></div>
+    <div class="fact-box" style="margin-top:10px;"><div class="fact-title">💡 Facto</div>Os pysanky ucranianos são ovos decorados com cera e tintas usando uma técnica de batik. Cada símbolo tem um significado especial — sol, estrelas, flores, animais. Esta arte tem mais de 2000 anos!</div>
+    <span class="hint-btn" onclick="toggleHint('h9')">💡 Dica</span>
+    <div id="h9" class="hint-text">O nome "pysanka" (plural: pysanky) vem do verbo ucraniano "pysaty" que significa "escrever" — porque os padrões são "escritos" com cera quente no ovo.</div>
+  </div>
+</div>
+
+<!-- D10: Código final -->
+<div id="s10" class="screen">
+  <div class="prog-row"><span class="prog-label">Pista 10 de 10 — FINAL!</span><span>🔍×10</span></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:90%"></div></div>
+  <div class="vb-mini-wrap">
+    <svg class="vb-mini-svg" viewBox="0 0 80 80"><defs><linearGradient id="bm10" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vm10" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs><circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.1)"/><rect x="18" y="30" width="44" height="32" rx="14" fill="url(#bm10)"/><circle cx="40" cy="46" r="7" fill="#d4a57a"/><rect x="22" y="10" width="36" height="26" rx="13" fill="url(#bm10)"/><rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vm10)"/><rect class="vb-eyelid-a" x="26" y="15" width="28" height="16" rx="8" fill="#fef9c3" opacity="0.9"/><circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/><line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/><circle cx="40" cy="3" r="2.5" fill="#ffb700"/><rect x="12" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect class="vb-arm-a" x="62" y="34" width="6" height="20" rx="3" fill="#fde68a"/><rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/><rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e"/></svg>
+    <div class="vb-speech">🔍 ÚLTIMA PISTA! Decifra o código e descobre quem roubou os ovos!</div>
+  </div>
+  <div class="card cyan">
+    <div class="stage-header"><div class="stage-num">10</div><h2>O Culpado! 🕵️</h2></div>
+    <div class="clue-box">
+      🕵️ <strong>O ladrão deixou um código:</strong><br><br>
+      A=1, B=2, C=3, D=4, E=5, F=6, G=7, H=8, I=9, J=10<br>
+      K=11, L=12, M=13, N=14, O=15, P=16, Q=17, R=18, S=19, T=20<br><br>
+      <strong>Código: 18 — 1 — 16 — 15 — 19 — 1</strong><br><br>
+      Decifra a palavra e descobre quem roubou os ovos!
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+      <div style="background:rgba(255,183,0,0.1);border:1.5px solid rgba(255,183,0,0.3);border-radius:8px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#fcd34d;text-align:center;min-width:44px;">18<span style="display:block;font-size:10px;color:#475569;margin-top:2px;">=?</span></div>
+      <div style="background:rgba(255,183,0,0.1);border:1.5px solid rgba(255,183,0,0.3);border-radius:8px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#fcd34d;text-align:center;min-width:44px;">1<span style="display:block;font-size:10px;color:#475569;margin-top:2px;">=?</span></div>
+      <div style="background:rgba(255,183,0,0.1);border:1.5px solid rgba(255,183,0,0.3);border-radius:8px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#fcd34d;text-align:center;min-width:44px;">16<span style="display:block;font-size:10px;color:#475569;margin-top:2px;">=?</span></div>
+      <div style="background:rgba(255,183,0,0.1);border:1.5px solid rgba(255,183,0,0.3);border-radius:8px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#fcd34d;text-align:center;min-width:44px;">15<span style="display:block;font-size:10px;color:#475569;margin-top:2px;">=?</span></div>
+      <div style="background:rgba(255,183,0,0.1);border:1.5px solid rgba(255,183,0,0.3);border-radius:8px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#fcd34d;text-align:center;min-width:44px;">19<span style="display:block;font-size:10px;color:#475569;margin-top:2px;">=?</span></div>
+      <div style="background:rgba(255,183,0,0.1);border:1.5px solid rgba(255,183,0,0.3);border-radius:8px;padding:7px 10px;font-family:'Fredoka One',cursive;font-size:14px;color:#fcd34d;text-align:center;min-width:44px;">1<span style="display:block;font-size:10px;color:#475569;margin-top:2px;">=?</span></div>
+    </div>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:6px;">Escreve a palavra em maiúsculas (sem acento):</p>
+    <div class="input-row">
+      <input class="text-input" id="i10" type="text" placeholder="?" maxlength="10">
+      <button class="btn-check" onclick="checkFinal()">✔</button>
+    </div>
+    <div id="fb10" class="feedback"></div>
+    <span class="hint-btn" onclick="toggleHint('h10')">💡 Dica</span>
+    <div id="h10" class="hint-text">R=18, A=1, P=16, O=15, S=19, A=1. É o animal mais famoso da Páscoa!</div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="sfinal" class="screen" style="overflow:hidden;">
+  <div class="progress-bar-wrap"><div class="progress-bar" style="width:100%"></div></div>
+  <div class="confetti-row">🎉 🥚 🐇 🌸 🏆 🌷 ⭐ 🔍</div>
+  <h1>Caso Resolvido! 🕵️</h1>
+  <div style="overflow:hidden;padding:4px 0;">
+    <div class="stars-burst"><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span></div>
+  </div>
+  <!-- Dancing robots -->
+  <div class="dance-wrap">
+    <svg class="vb-dance2" width="78" viewBox="0 0 80 80">
+      <defs><linearGradient id="vbgFL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient><linearGradient id="vbvFL" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b9d"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(255,107,157,0.2)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbgFL)"/>
+      <circle cx="40" cy="46" r="7" fill="#f9a8d4"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgFL)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vbvFL)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#1a0a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#ff6b9d" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#ff6b9d"/>
+      <rect class="arm-la" x="5" y="30" width="6" height="20" rx="3" fill="#fbcfe8"/>
+      <rect class="arm-ra" x="69" y="30" width="6" height="20" rx="3" fill="#fbcfe8"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e" transform="rotate(-8 28 62)"/>
+      <rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e" transform="rotate(8 52 62)"/>
+    </svg>
+    <svg class="vb-dance" width="96" viewBox="0 0 80 80">
+      <defs><linearGradient id="vbgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3"/><stop offset="100%" stop-color="#fde68a"/></linearGradient><linearGradient id="vbvF" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb700"/><stop offset="100%" stop-color="#ff9500"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(255,183,0,0.25)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbgF)"/>
+      <circle cx="40" cy="46" r="7" fill="#d4a57a"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgF)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vbvF)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#1a0a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#ffb700" stroke-width="2"/>
+      <circle cx="40" cy="3" r="3" fill="#ffb700"/>
+      <rect class="arm-lu" x="5" y="30" width="7" height="22" rx="3.5" fill="#fde68a"/>
+      <rect class="arm-ru" x="68" y="30" width="7" height="22" rx="3.5" fill="#fde68a"/>
+      <rect x="22" y="58" width="12" height="9" rx="4" fill="#1a0a2e" transform="rotate(-12 28 63)"/>
+      <rect x="46" y="58" width="12" height="9" rx="4" fill="#1a0a2e" transform="rotate(12 52 63)"/>
+    </svg>
+    <svg class="vb-dance3" width="78" viewBox="0 0 80 80">
+      <defs><linearGradient id="vbgFR" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ede9fe"/><stop offset="100%" stop-color="#ddd6fe"/></linearGradient><linearGradient id="vbvFR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c77dff"/><stop offset="100%" stop-color="#9333ea"/></linearGradient></defs>
+      <circle cx="40" cy="40" r="34" fill="rgba(199,125,255,0.2)"/>
+      <rect x="18" y="30" width="44" height="32" rx="14" fill="url(#vbgFR)"/>
+      <circle cx="40" cy="46" r="7" fill="#c4b5fd"/>
+      <rect x="22" y="10" width="36" height="26" rx="13" fill="url(#vbgFR)"/>
+      <rect x="26" y="15" width="28" height="16" rx="8" fill="url(#vbvFR)"/>
+      <circle cx="33" cy="23" r="2.5" fill="#1a0a2e"/><circle cx="47" cy="23" r="2.5" fill="#1a0a2e"/>
+      <path d="M33 27 Q40 32 47 27" stroke="#1a0a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <line x1="40" y1="10" x2="40" y2="4" stroke="#c77dff" stroke-width="2"/>
+      <circle cx="40" cy="3" r="2.5" fill="#c77dff"/>
+      <rect class="arm-la" x="5" y="30" width="6" height="20" rx="3" fill="#ddd6fe"/>
+      <rect class="arm-ra" x="69" y="30" width="6" height="20" rx="3" fill="#ddd6fe"/>
+      <rect x="22" y="58" width="12" height="8" rx="3" fill="#1a0a2e" transform="rotate(8 28 62)"/>
+      <rect x="46" y="58" width="12" height="8" rx="3" fill="#1a0a2e" transform="rotate(-8 52 62)"/>
+    </svg>
+  </div>
+  <div id="medalDisplay" style="text-align:center;margin:8px 0;"></div>
+  <div class="speech-final">
+    🐇 A RAPOSA roubou os ovos!<br>
+    Foste um detetive incrível! 🕵️⭐
+  </div>
+  <div class="card gold" style="text-align:center;">
+    <p style="font-size:15px;color:#fef3c7;margin-bottom:10px;font-weight:800;">Resolveste as 10 pistas! 🔍✨</p>
+    <p style="font-size:13px;color:#94a3b8;margin-bottom:10px;">O que aprendeste hoje:</p>
+    <div>
+      <span class="key-badge">📜 Origem da Páscoa</span>
+      <span class="key-badge">🥚 Simbolismo do ovo</span>
+      <span class="key-badge">🐇 Coelho da Páscoa</span>
+      <span class="key-badge">🌕 Data móvel</span>
+      <span class="key-badge">🍞 Folar</span>
+      <span class="key-badge">🦋 Borboleta</span>
+      <span class="key-badge">🍫 Chocolate</span>
+      <span class="key-badge">📝 Frase</span>
+      <span class="key-badge">🇺🇦 Pysanky</span>
+      <span class="key-badge">🔍 Código</span>
+    </div>
+    <div style="font-size:26px;margin:12px 0;">⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐</div>
+    <p style="font-size:11px;color:#475569;margin-bottom:4px;">© Professora Vanda Várzea</p>
+    <p style="font-weight:800;color:#ffb700;font-size:16px;">Boa Páscoa! 🐇🌸</p>
+  </div>
+  <button class="btn btn-start" onclick="restart()">🔄 Nova Investigação!</button>
+</div>
+
+<!-- Glossary -->
+<button class="gloss-btn" onclick="toggleGloss()" title="Glossário da Páscoa">📖</button>
+<div class="gloss-panel" id="glossPanel">
+  <h3>📖 Glossário da Páscoa</h3>
+  <div class="gloss-count" id="glossCount">0 / 10 termos desbloqueados</div>
+  <div id="glossList">
+    <div class="gloss-item gloss-locked" id="gi0"><div class="gloss-term">Páscoa</div><div class="gloss-def">Festa celebrada na Primavera com tradições muito antigas. O nome vem do hebraico "Pesaj" (passagem) e do latim "Pascha". Associada ao renascimento da natureza.</div></div>
+    <div class="gloss-item gloss-locked" id="gi1"><div class="gloss-term">Pesaj</div><div class="gloss-def">Antiga festa de Primavera cujo nome significa "passagem". Uma das origens históricas e culturais das celebrações pascais na Europa.</div></div>
+    <div class="gloss-item gloss-locked" id="gi2"><div class="gloss-term">Equinócio</div><div class="gloss-def">Momento do ano em que o dia e a noite têm a mesma duração. O de março marca o início da Primavera.</div></div>
+    <div class="gloss-item gloss-locked" id="gi3"><div class="gloss-term">Folar</div><div class="gloss-def">Pão doce tradicional português da Páscoa, com ovos cozidos por cima. Oferecido pelos padrinhos aos afilhados.</div></div>
+    <div class="gloss-item gloss-locked" id="gi4"><div class="gloss-term">Eostre</div><div class="gloss-def">Deusa germânica/anglo-saxónica da Primavera e fertilidade. A palavra inglesa 'Easter' deriva do seu nome.</div></div>
+    <div class="gloss-item gloss-locked" id="gi5"><div class="gloss-term">Pysanky</div><div class="gloss-def">Ovos decorados ucranianos com padrões geométricos e simbólicos, pintados com técnica de batik (cera e tinta).</div></div>
+    <div class="gloss-item gloss-locked" id="gi6"><div class="gloss-term">Metamorfose</div><div class="gloss-def">Transformação completa de um ser vivo — como a lagarta que se torna borboleta. Símbolo do renascimento e renovação da natureza na Primavera.</div></div>
+    <div class="gloss-item gloss-locked" id="gi7"><div class="gloss-term">Renascimento</div><div class="gloss-def">Ideia central das festas de Primavera em todo o mundo: a natureza "renasce" após o inverno. Flores, animais e dias mais longos simbolizam este renascimento.</div></div>
+    <div class="gloss-item gloss-locked" id="gi8"><div class="gloss-term">Simbolismo</div><div class="gloss-def">Uso de objetos ou animais para representar ideias abstratas. Na Páscoa: ovo=vida, coelho=fertilidade, borboleta=renascimento.</div></div>
+    <div class="gloss-item gloss-locked" id="gi9"><div class="gloss-term">Festa móvel</div><div class="gloss-def">Festa cuia data muda todos os anos. A Páscoa pode cair entre 22 de março e 25 de abril.</div></div>
+  </div>
+</div>
+<!-- Curiosity overlay -->
+<div class="curiosity-overlay" id="curiosityOverlay">
+  <div class="curiosity-box">
+    <div class="curiosity-emoji" id="curiosityEmoji">💡</div>
+    <div class="curiosity-title">💡 Sabias que...</div>
+    <div class="curiosity-text" id="curiosityText"></div>
+    <button class="curiosity-btn" onclick="closeCuriosity()">Continuar Investigação 🔍</button>
+  </div>
+</div>
+</div>
+<script>
+
+var totalErrors = 0;
+var wrongQuestions = new Set();
+var pendingNext = null;
+var unlockedGloss = 0;
+
+// Gloss map: screen → term index
+var glossMap = {'s1':0,'s2':[1,8],'s3':4,'s4':[2,9],'s5':3,'s6':[6,7],'s7':8,'s8':7,'s9':5,'s10':8};
+
+// Curiosities
+var curiosities = {
+  's1':['📜','Há mais de 5000 anos, os egípcios, sumérios e persas já celebravam a chegada da Primavera com festivais de renascimento. Pintavam ovos, plantavam sementes e festejavam o regresso da vida e do calor!'],
+  's2':['🥚','A tradição de oferecer ovos existe há mais de 2500 anos. Os persas ofereciam ovos pintados no Nowruz (Ano Novo de primavera). Os romanos diziam: "Omne vivum ex ovo" — toda a vida vem do ovo!'],
+  's3':['🐇','A palavra inglesa "Easter" e a alemã "Ostern" derivam de "Eostre". O coelho, símbolo de fertilidade, era sagrado para esta deusa. Por isso existe o "Easter Bunny"!'],
+  's4':['🌕','A Páscoa pode cair entre 22 de março e 25 de abril — uma diferença de 35 dias! Esta variação levou à criação de calendários lunares muito precisos ao longo dos séculos.'],
+  's5':['🍞','O folar existe em Portugal desde a Idade Média! A palavra vem do latim "focolare" (lareira). Cada região portuguesa tem a sua própria receita de folar!'],
+  's6':['🦋','Em grego antigo, "psyche" significa tanto "alma" como "borboleta"! Os gregos acreditavam que a alma saía do corpo em forma de borboleta — uma coincidência perfeita com o simbolismo pascal!'],
+  's7':['🍫','O maior ovo de chocolate alguma vez feito pesou 7 000 kg e media 10 metros! Foi criado em Itália em 2011. Os portugueses consomem cerca de 1,5 kg de chocolate por pessoa na Páscoa!'],
+  's8':['📖','A ideia de "vida nova" na Primavera está presente em quase todas as culturas do mundo: japoneses com o Hanami (flores de cerejeira), persas com o Nowruz, europeus com a Páscoa. A natureza inspira todos os povos!'],
+  's9':['🇺🇦','Os pysanky ucranianos são considerados Património Cultural Imaterial. Cada região tem padrões específicos e algumas famílias guardam os seus moldes de cera há gerações!'],
+  's10':['🦊','A raposa sempre foi considerada o animal astuto e ladrão das fábulas europeias — perfeita para roubar os ovos da Páscoa! Mas tu foste mais esperto que ela!'],
+};
+
+function showCuriosity(nextScreen){
+  pendingNext = nextScreen;
+  var cur = curiosities[nextScreen];
+  if(!cur){ goTo(nextScreen); unlockGlossForScreen(nextScreen); return; }
+  document.getElementById('curiosityEmoji').textContent = cur[0];
+  document.getElementById('curiosityText').textContent = cur[1];
+  document.getElementById('curiosityOverlay').classList.add('show');
+  unlockGlossForScreen(nextScreen);
+}
+function closeCuriosity(){
+  document.getElementById('curiosityOverlay').classList.remove('show');
+  if(pendingNext){ goTo(pendingNext); pendingNext=null; }
+}
+
+function unlockGlossForScreen(id){
+  var terms = glossMap[id];
+  if(terms===undefined) return;
+  if(!Array.isArray(terms)) terms=[terms];
+  terms.forEach(function(i){
+    var el=document.getElementById('gi'+i);
+    if(el && el.classList.contains('gloss-locked')){
+      el.classList.remove('gloss-locked');
+      unlockedGloss++;
+      document.getElementById('glossCount').textContent = unlockedGloss+' / 10 termos desbloqueados';
+      var gb=document.querySelector('.gloss-btn');
+      if(gb){ gb.style.background='rgba(255,183,0,0.4)'; setTimeout(function(){ gb.style.background=''; },1000); }
+    }
+  });
+}
+function toggleGloss(){
+  var p=document.getElementById('glossPanel');
+  p.style.display=p.style.display==='block'?'none':'block';
+}
+
+// Confetti
+var confettiColors=['#ffb700','#ff6b9d','#c77dff','#64dc96','#64b4ff','#fef08a'];
+function launchConfetti(){
+  for(var i=0;i<35;i++){
+    (function(i){setTimeout(function(){
+      var el=document.createElement('div');
+      el.className='confetti-piece';
+      el.style.left=Math.random()*100+'vw';
+      el.style.background=confettiColors[Math.floor(Math.random()*confettiColors.length)];
+      el.style.width=(Math.random()*10+7)+'px';
+      el.style.height=(Math.random()*10+7)+'px';
+      el.style.borderRadius=Math.random()>0.5?'50%':'3px';
+      el.style.animationDuration=(Math.random()*1.5+1.5)+'s';
+      document.body.appendChild(el);
+      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },3500);
+    },i*45);})(i);
+  }
+}
+
+// Stars
+function showStars(){
+  var el=document.createElement('div');
+  el.className='stars-anim';
+  ['⭐','✨','⭐','✨','⭐'].forEach(function(s,i){
+    var span=document.createElement('span');
+    span.textContent=s;
+    span.style.animationDelay=i*0.12+'s';
+    el.appendChild(span);
+  });
+  document.body.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },900);
+}
+
+// Medal
+function showMedal(){
+  var el=document.getElementById('medalDisplay');
+  if(!el) return;
+  if(totalErrors===0){
+    el.innerHTML='<div class="medal-display">🥇</div><div class="medal-gold">MEDALHA DE OURO! — Perfeito! 0 erros!</div>';
+  } else if(totalErrors<=3){
+    el.innerHTML='<div class="medal-display">🥈</div><div class="medal-silver">MEDALHA DE PRATA! — '+totalErrors+' erro(s)!</div>';
+  } else {
+    el.innerHTML='<div class="medal-display">🥉</div><div class="medal-bronze">MEDALHA DE BRONZE! — '+totalErrors+' erros. Tenta melhorar!</div>';
+  }
+}
+
+var AC=null,bgLoop=null,bgPlaying=false,soundOn=true;
+var placedWords=[];
+var correctPhrase=['A','Páscoa','simboliza','a','vida','nova'];
+
+function getAC(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC;}
+function tone(ac,freq,type,start,dur,vol){if(freq<=0)return;var o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.type=type;o.frequency.setValueAtTime(freq,ac.currentTime+start);g.gain.setValueAtTime(vol,ac.currentTime+start);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+start+dur);o.start(ac.currentTime+start);o.stop(ac.currentTime+start+dur+0.02);}
+function playCoin(){if(!soundOn)return;var ac=getAC();tone(ac,988,'square',0,0.08,0.2);tone(ac,1319,'square',0.09,0.2,0.2);}
+function playError(){if(!soundOn)return;var ac=getAC();tone(ac,220,'square',0,0.1,0.2);tone(ac,180,'square',0.12,0.18,0.2);}
+function playLevelUp(){if(!soundOn)return;var ac=getAC();[523,659,784,1047].forEach(function(f,i){tone(ac,f,'square',i*0.09,0.12,0.18);});}
+function playVictory(){if(!soundOn)return;var ac=getAC();[[784,0],[988,0.12],[1175,0.24],[1319,0.36],[1568,0.52],[1319,0.68],[1568,0.86]].forEach(function(n){tone(ac,n[0],'square',n[1],0.18,0.22);});}
+var bgM=[[330,0.18],[330,0.18],[0,0.18],[330,0.18],[0,0.18],[262,0.18],[330,0.18],[392,0.36],[0,0.36],[196,0.36],[0,0.36],[262,0.36],[0,0.18],[196,0.36],[0,0.18],[165,0.36],[220,0.18],[247,0.18],[208,0.18],[220,0.18],[196,0.18],[330,0.18],[392,0.18],[440,0.18],[349,0.18],[392,0.18],[0,0.12],[330,0.18],[262,0.18],[294,0.18],[247,0.36]];
+function startBG(){if(!soundOn||bgPlaying)return;bgPlaying=true;var ac=getAC(),t=ac.currentTime+0.2;function loop(){if(!bgPlaying)return;var ac2=getAC(),s=t;bgM.forEach(function(n){if(n[0]>0){var o=ac2.createOscillator(),g=ac2.createGain();o.connect(g);g.connect(ac2.destination);o.type='square';o.frequency.setValueAtTime(n[0],s);g.gain.setValueAtTime(0.06,s);g.gain.exponentialRampToValueAtTime(0.001,s+n[1]-0.01);o.start(s);o.stop(s+n[1]+0.01);}s+=n[1];});t=s;bgLoop=setTimeout(loop,Math.max((t-getAC().currentTime-0.3)*1000,100));}loop();}
+function stopBG(){bgPlaying=false;if(bgLoop){clearTimeout(bgLoop);bgLoop=null;}}
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)startBG();else stopBG();}
+function goTo(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});document.getElementById(id).classList.add('active');window.scrollTo(0,0);if(id==='sfinal'){stopBG();setTimeout(playVictory,400);setTimeout(showMedal,300);setTimeout(launchConfetti,600);setTimeout(launchConfetti,1400);}}
+function startGame(){getAC();startBG();goTo('s1');}
+function toggleHint(id){var el=document.getElementById(id);el.style.display=el.style.display==='block'?'none':'block';}
+function toggleCB(el){el.classList.toggle('selected');el.querySelector('.cb-box').textContent=el.classList.contains('selected')?'☑':'☐';}
+function checkMC(btn,stage,correct,next){
+  var opts=document.querySelectorAll('#o'+stage+' .opt-btn');
+  opts.forEach(function(b){b.disabled=true;});
+  var fb=document.getElementById('fb'+stage);
+  if(correct){btn.classList.add('correct');playCoin();showStars();launchConfetti();fb.innerHTML='✅ Correto! Mais uma pista encontrada! 🔍';fb.className='feedback ok';setTimeout(function(){playLevelUp();showCuriosity(next);},1600);}
+  else{btn.classList.add('wrong');playError();totalErrors++;setTimeout(function(){btn.classList.remove('wrong');opts.forEach(function(b){b.disabled=false;});},700);}
+}
+function checkCBs(groupId,correctArr,fbId,next,msg){
+  var items=document.querySelectorAll('#'+groupId+' .checkbox-item');
+  var fb=document.getElementById(fbId),ok=true;
+  items.forEach(function(item,i){if(item.classList.contains('selected')!==correctArr[i])ok=false;});
+  if(ok){playCoin();showStars();launchConfetti();fb.innerHTML='✅ '+msg;fb.className='feedback ok';setTimeout(function(){playLevelUp();showCuriosity(next);},2000);}
+  else{playError();totalErrors++;fb.innerHTML='❌ Algumas respostas não estão certas! Revê com atenção.';fb.className='feedback err';}
+}
+function placeWord(el,word){
+  if(el.classList.contains('placed'))return;
+  el.classList.add('placed');placedWords.push(word);
+  var drop=document.getElementById('dz8');
+  var chip=document.createElement('div');
+  chip.className='word-chip placed';chip.textContent=word;
+  var src=el;
+  chip.onclick=function(){var idx=placedWords.lastIndexOf(word);if(idx>-1){placedWords.splice(idx,1);src.classList.remove('placed');drop.removeChild(chip);}};
+  drop.appendChild(chip);
+}
+function checkPhrase(){
+  var fb=document.getElementById('fb8');
+  if(placedWords.length<correctPhrase.length){playError();fb.innerHTML='❌ Ainda faltam palavras!';fb.className='feedback err';return;}
+  var same=placedWords.length===correctPhrase.length&&placedWords.every(function(w,i){return w===correctPhrase[i];});
+  if(same){playCoin();showStars();launchConfetti();fb.innerHTML='✅ Correto! "A Páscoa simboliza a vida nova!" 8.ª pista encontrada!';fb.className='feedback ok';setTimeout(function(){playLevelUp();showCuriosity('s9');},1800);}
+  else{playError();totalErrors++;fb.innerHTML='❌ A ordem não está certa! Clica nas palavras para as remover e tenta novamente.';fb.className='feedback err';}
+}
+function checkFinal(){
+  var raw=document.getElementById('i10').value.trim().toUpperCase();
+  var val=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var fb=document.getElementById('fb10');
+  if(val==='RAPOSA'){playCoin();showStars();launchConfetti();fb.innerHTML='✅ A RAPOSA! R=18, A=1, P=16, O=15, S=19, A=1. Caso resolvido! 🕵️🎉';fb.className='feedback ok';setTimeout(function(){showCuriosity('sfinal');},2000);}
+  else if(raw!==''){playError();totalErrors++;fb.innerHTML='❌ Não é isso! Usa a tabela: cada número corresponde a uma letra.';fb.className='feedback err';}
+}
+function restart(){
+  placedWords=[];
+  document.querySelectorAll('.text-input').forEach(function(i){i.value='';});
+  document.querySelectorAll('.feedback').forEach(function(f){f.className='feedback';});
+  document.querySelectorAll('.hint-text').forEach(function(h){h.style.display='none';});
+  document.querySelectorAll('.opt-btn').forEach(function(b){b.classList.remove('correct','wrong');b.disabled=false;});
+  document.querySelectorAll('.checkbox-item').forEach(function(c){c.classList.remove('selected');var b=c.querySelector('.cb-box');if(b)b.textContent='☐';});
+  var dz=document.getElementById('dz8');if(dz)while(dz.firstChild)dz.removeChild(dz.firstChild);
+  document.querySelectorAll('.word-chip').forEach(function(c){c.classList.remove('placed');});
+  totalErrors=0;wrongQuestions=new Set();unlockedGloss=0;
+  document.querySelectorAll('.gloss-item').forEach(function(el){el.classList.add('gloss-locked');});
+  document.getElementById('glossCount').textContent='0 / 10 termos desbloqueados';
+  var md=document.getElementById('medalDisplay');if(md)md.innerHTML='';
+  stopBG();bgPlaying=false;goTo('s0');
+}
+</script>
+</body>
+</html>
